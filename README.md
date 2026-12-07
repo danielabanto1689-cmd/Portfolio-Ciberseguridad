@@ -2,12 +2,13 @@
 
 Documentación de mis laboratorios de ciberseguridad: análisis de exposición, controles de autenticación y límites de confianza, con enfoque en detección, análisis y respuesta para operaciones SOC.
 
-Cada caso presenta el objetivo, el método, los resultados documentados, su interpretación y los aprendizajes. Los ejercicios se realizaron en un entorno de laboratorio autorizado; no representan incidentes de clientes ni experiencia laboral.
+Cada caso presenta el objetivo, el método, los resultados documentados, su interpretación y los aprendizajes. Los ejercicios se realizaron en un entorno de laboratorio autorizado o en plataformas de entrenamiento con datos simulados; no representan incidentes de clientes ni experiencia laboral.
 
 ## Laboratorios documentados
 
 | Laboratorio | Enfoque | Resultado y alcance |
 | --- | --- | --- |
+| [LetsDefend SOC338: Lumma Stealer vía ClickFix](laboratorios/letsdefend-soc338-lumma-clickfix/README.md) | Triaje de una alerta crítica de phishing en la plataforma de entrenamiento LetsDefend: correo, reputación, endpoint y logs | Verdadero positivo: el usuario ejecutó un comando ClickFix, `mshta.exe` descargó el payload con permiso del firewall y el equipo se contuvo. La actividad posterior del payload no se verificó. |
 | [Triaje SOC de intentos de acceso SSH](laboratorios/ssh-triaje-local/README.md) | Registros reales de OpenSSH en un laboratorio local, triaje del caso prioritario y regla de detección | La ráfaga de cinco fallos seguida de un acceso se abrió como P2 y se clasificó como verdadero positivo benigno. Durante el montaje se detectó y corrigió que `DisableForwarding` no bloqueaba el reenvío de agente. |
 | [Grafana: exposición de métricas y retest](laboratorios/grafana.md) | Acceso HTTP sin sesión y comprobación posterior | `/metrics` pasó de HTTP 200 a 404 desde el origen de prueba. No se verificó el mecanismo interno de la corrección. |
 | [OpenSearch Dashboards: autenticación y superficie HTTP](laboratorios/opensearch.md) | Rutas privadas, estadísticas públicas y cabeceras | Las rutas privadas comprobadas exigieron autenticación mediante 401/302; se documentaron excepciones públicas y oportunidades de endurecimiento. |
@@ -16,13 +17,14 @@ Cada caso presenta el objetivo, el método, los resultados documentados, su inte
 ## Herramientas y prácticas
 
 - Grafana, OpenSearch Dashboards y Wazuh como tecnologías evaluadas.
+- LetsDefend (Email Security, Log Management, Endpoint Security, Threat Intel), VirusTotal y MITRE ATT&CK en el triaje de alertas.
 - Kali Linux, curl y Nmap como herramientas descritas en los informes.
 - Comparación de respuestas HTTP, revisión de autenticación y análisis de evidencia documental.
 - Distinción entre exposición potencial, impacto confirmado y verificaciones pendientes.
 
 ## Evidencia y limitaciones
 
-Los informes publicados son versiones saneadas de la documentación aportada por el operador del laboratorio. **En Grafana, OpenSearch y Wazuh, los archivos originales de las pruebas —capturas, respuestas HTTP, logs y anexos de Kali— no están adjuntos a este repositorio.** El laboratorio SSH sí incluye extractos saneados de sus registros.
+Los informes publicados son versiones saneadas de la documentación aportada por el operador del laboratorio. **En Grafana, OpenSearch y Wazuh, los archivos originales de las pruebas —capturas, respuestas HTTP, logs y anexos de Kali— no están adjuntos a este repositorio.** Los laboratorios SSH y LetsDefend sí incluyen extractos saneados de sus registros.
 
 Los resultados se presentan como evidencia documental; no se repitieron las pruebas para preparar esta publicación. La ausencia de un hallazgo en las solicitudes examinadas no acredita la seguridad de todo el sistema. El enrolamiento de un agente no demuestra por sí solo recepción ni indexación de eventos, ni una vulnerabilidad del producto.
 
@@ -36,6 +38,7 @@ Los ejemplos solo deben utilizarse en sistemas propios o con autorización expre
 
 ```text
 laboratorios/
+├── letsdefend-soc338-lumma-clickfix/
 ├── ssh-triaje-local/
 ├── grafana.md
 ├── opensearch.md
