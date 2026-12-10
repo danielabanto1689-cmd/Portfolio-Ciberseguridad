@@ -8,6 +8,7 @@ Cada caso presenta el objetivo, el método, los resultados documentados, su inte
 
 | Laboratorio | Enfoque | Resultado y alcance |
 | --- | --- | --- |
+| [LetsDefend SOC344: manipulación del EDR con EDR-Freeze](laboratorios/letsdefend-soc344-edr-freeze/README.md) | Respuesta a incidente en la plataforma de entrenamiento LetsDefend: logons RDP, cadena de procesos, red y alcance | Verdadero positivo: acceso por RDP expuesto, PowerShell con padre anómalo y EDR-Freeze suspendiendo Microsoft Defender mediante `WerFaultSecure.exe`. Equipo contenido; alcance de un solo host. Lo ocurrido durante los 10 s de suspensión no se verificó. |
 | [LetsDefend SOC338: Lumma Stealer vía ClickFix](laboratorios/letsdefend-soc338-lumma-clickfix/README.md) | Triaje de una alerta crítica de phishing en la plataforma de entrenamiento LetsDefend: correo, reputación, endpoint y logs | Verdadero positivo: el usuario ejecutó un comando ClickFix, `mshta.exe` descargó el payload con permiso del firewall y el equipo se contuvo. La actividad posterior del payload no se verificó. |
 | [Triaje SOC de intentos de acceso SSH](laboratorios/ssh-triaje-local/README.md) | Registros reales de OpenSSH en un laboratorio local, triaje del caso prioritario y regla de detección | La ráfaga de cinco fallos seguida de un acceso se abrió como P2 y se clasificó como verdadero positivo benigno. Durante el montaje se detectó y corrigió que `DisableForwarding` no bloqueaba el reenvío de agente. |
 | [Grafana: exposición de métricas y retest](laboratorios/grafana.md) | Acceso HTTP sin sesión y comprobación posterior | `/metrics` pasó de HTTP 200 a 404 desde el origen de prueba. No se verificó el mecanismo interno de la corrección. |
@@ -24,7 +25,7 @@ Cada caso presenta el objetivo, el método, los resultados documentados, su inte
 
 ## Evidencia y limitaciones
 
-Los informes publicados son versiones saneadas de la documentación aportada por el operador del laboratorio. **En Grafana, OpenSearch y Wazuh, los archivos originales de las pruebas —capturas, respuestas HTTP, logs y anexos de Kali— no están adjuntos a este repositorio.** Los laboratorios SSH y LetsDefend sí incluyen extractos saneados de sus registros.
+Los informes publicados son versiones saneadas de la documentación aportada por el operador del laboratorio. **En Grafana, OpenSearch y Wazuh, los archivos originales de las pruebas —capturas, respuestas HTTP, logs y anexos de Kali— no están adjuntos a este repositorio.** Los laboratorios SSH y LetsDefend (SOC338 y SOC344) sí incluyen extractos saneados de sus registros.
 
 Los resultados se presentan como evidencia documental; no se repitieron las pruebas para preparar esta publicación. La ausencia de un hallazgo en las solicitudes examinadas no acredita la seguridad de todo el sistema. El enrolamiento de un agente no demuestra por sí solo recepción ni indexación de eventos, ni una vulnerabilidad del producto.
 
@@ -39,6 +40,7 @@ Los ejemplos solo deben utilizarse en sistemas propios o con autorización expre
 ```text
 laboratorios/
 ├── letsdefend-soc338-lumma-clickfix/
+├── letsdefend-soc344-edr-freeze/
 ├── ssh-triaje-local/
 ├── grafana.md
 ├── opensearch.md
