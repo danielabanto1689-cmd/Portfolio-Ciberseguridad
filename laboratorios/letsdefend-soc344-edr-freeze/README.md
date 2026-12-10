@@ -12,8 +12,8 @@ El servidor `WS-Prod-02` (Windows Server 2019, instancia AWS EC2) tenía RDP (33
 | Etiqueta | Detalle |
 |---|---|
 | **Hallazgo** | Acceso inicial por RDP desde una IP externa de hosting/VPN: 5 eventos desde `212.8.243[.]56` hacia `172.16.20.69:3389`, el último un 4624 Logon Type 10 (RemoteInteractive). |
-| **Verificado** | Cadena `RuntimeBroker.exe → powershell.exe → EDR-Freeze_1.0.exe (PID 1684) → WerFaultSecure.exe /h /pid 6080 /tid 6076`. Hash de EDR-Freeze malicioso en VirusTotal. Descarga desde GitHub (`185.199.111.133`, AS36459) en el mismo segundo de la primera ejecución de PowerShell. Equipo contenido. |
-| **Límite** | No se observó qué hizo el atacante durante los 10 s en que Defender estuvo suspendido. La técnica T1489 (Service Stop) figura en el mapeo oficial, pero no la observé en la evidencia. El proceso padre `RuntimeBroker.exe` es compatible con inyección de proceso (T1055), pero no vi la inyección en sí. |
+| **Verificado** | Cadena `RuntimeBroker.exe → powershell.exe → EDR-Freeze_1.0.exe (PID 1684) → WerFaultSecure.exe /h /pid 6080 /tid 6076`. Descarga desde GitHub (`185.199.111.133`, AS36459) en el mismo segundo de la primera ejecución de PowerShell. Equipo contenido. |
+| **Límite** | Pendientes: cifra de VirusTotal del hash y nombre exacto de la cuenta del 4624. No se observó qué hizo el atacante durante los 10 s en que Defender estuvo suspendido. La técnica T1489 (Service Stop) figura en el mapeo oficial, pero no la observé en la evidencia. El proceso padre `RuntimeBroker.exe` es compatible con inyección de proceso (T1055), pero no vi la inyección en sí. |
 
 ## Normalización horaria
 Log Management muestra el logon exitoso a las 07:00:08 y Endpoint Security muestra la primera ejecución de PowerShell a las 13:01:30. En SOC338, Log Management aparecía 6 h por detrás del endpoint. **Si se aplica el mismo desfase, el logon sería a las 13:00:08 (hora del endpoint) y el atacante habría ejecutado PowerShell 82 s después de entrar.** Pendiente de confirmar: buscar en Log Management la conexión a `185.199.111.133` y comprobar si figura a las 07:01:30.
@@ -38,7 +38,7 @@ La hora de la alerta (17:26:44 +03:00) no coincide con la ejecución de EDR-Free
 ## Investigación paso a paso
 1. **Alerta**: `EDR-Freeze_1.0.exe` ejecutado desde `C:\Users\LetsDefend\Downloads\` con argumentos `6080 10000` (PID objetivo y 10 000 ms). Device Action: Allowed.
 2. **Acceso inicial** (Log Management): filtro `source_address = 212.8.243.56` → 5 eventos, todos hacia `172.16.20.69:3389`. Fallos 4625 (incluido el usuario `admin`) y un 4624 Logon Type 10. Pocos intentos en unos 14 s antes del éxito: apunta más a una contraseña débil o adivinable que a una fuerza bruta masiva.
-3. **Ejecución** (Endpoint Security → Processes): PowerShell con padre `RuntimeBroker.exe`, que nunca debería abrir una consola. Usuario `EC2AMAZ-ILGVOIN\LetsDefend`, el mismo del logon RDP.
+3. **Ejecución** (Endpoint Security → Processes): PowerShell con padre `RuntimeBroker.exe`, que nunca debería abrir una consola. Usuario `EC2AMAZ-ILGVOIN\LetsDefend`. La vista resumida del 4624 muestra `LetsDefendsuc`; falta confirmar en el Raw Log que es la misma cuenta.
 4. **Evasión**: `EDR-Freeze_1.0.exe` (padre `powershell.exe`) lanza `WerFaultSecure.exe /h /pid 6080`. WerFaultSecure es un binario de Windows Error Reporting firmado por Microsoft que corre como PPL. Al generar un volcado suspende los hilos del proceso objetivo; EDR-Freeze suspende luego a WerFaultSecure y Defender queda congelado sin necesidad de un driver vulnerable.
 5. **Red** (Network Action): clasifiqué cada destino (tabla de IOCs y [evidencia](evidencia.md)).
 6. **Alcance**: búsqueda sin filtro de host de la IP del atacante, del nombre y hash de EDR-Freeze y del host interno `172.31.1.157` (0 eventos). Solo `WS-Prod-02` afectado.
@@ -51,7 +51,7 @@ La conexión RDP es **entrante**: la inicia el atacante hacia el puerto 3389. Ne
 | Tipo | Valor (defangeado) | Fuente | Veredicto |
 |---|---|---|---|
 | IP | `212.8.243[.]56` | Log Management, AbuseIPDB, VirusTotal | Maliciosa por comportamiento (fuerza bruta + logon RDP) |
-| SHA256 | `970c7834e58b6ef22473875167a333dbb33bf7b667d1cb814829f68579cd85f7` | Endpoint, VirusTotal | Malicioso |
+| SHA256 | `970c7834e58b6ef22473875167a333dbb33bf7b667d1cb814829f68579cd85f7` | Endpoint | Malicioso por comportamiento (suspende Defender). Cifra de VirusTotal pendiente |
 | Archivo | `C:\Users\LetsDefend\Downloads\EDR-Freeze_1.0.exe` | Endpoint | Malicioso |
 | Comportamiento | `WerFaultSecure.exe /h /pid <EDR>` lanzado por un proceso no del sistema | Endpoint | Indicador de manipulación del EDR |
 
@@ -69,7 +69,7 @@ La conexión RDP es **entrante**: la inicia el atacante hacia el puerto 3389. Ne
 | Táctica | Técnica | Evidencia en el caso |
 |---|---|---|
 | Credential Access | T1110 Brute Force | 4625 desde `212.8.243[.]56` antes del logon |
-| Initial Access / Persistence | T1078 Valid Accounts | 4624 Logon Type 10 con la cuenta `LetsDefend` |
+| Initial Access / Persistence | T1078 Valid Accounts | 4624 Logon Type 10 con una cuenta válida (`LetsDefendsuc` en la vista resumida; pendiente de confirmar) |
 | Initial Access | T1133 External Remote Services | RDP (3389) expuesto a Internet |
 | Execution | T1059.001 PowerShell | 10 ejecuciones en 2 min |
 | Defense Evasion | T1055 Process Injection (compatible, no observada) | PowerShell con padre `RuntimeBroker.exe` |
@@ -104,7 +104,7 @@ La conexión RDP es **entrante**: la inicia el atacante hacia el puerto 3389. Ne
 | Determine the OS | **Windows** (Windows Server 2019, 64-bit) | Host Information |
 | Defense Evasion technique | **Impair Defenses** | Suspensión de Defender (PID 6080) vía WerFaultSecure |
 | IOC Analysis | **Yes** | EDR-Freeze descargado desde GitHub; comandos de PowerShell (`whoami`, descarga) |
-| IOC Reputation Check | **Suspicious** | Hash malicioso en VirusTotal y LetsDefend Threat Intel |
+| IOC Reputation Check | **Suspicious** | Respuesta aceptada por la plataforma; cifra de VirusTotal del hash pendiente |
 | Determine the Scope | **No**, un solo dispositivo | Búsquedas sin filtro de host |
 | Should the device be isolated? | **Yes** | Host comprometido; evitar movimiento lateral |
 

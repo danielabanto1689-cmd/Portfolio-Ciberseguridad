@@ -35,7 +35,7 @@ Domain: LetsDefend · Primary User: LetsDefend · Last Login: 2025-09-25 19:05:0
 Source Address contains "212.8.243.56" → 5 events
 2025-09-26 06:59:54  212.8.243[.]56 → 172.16.20.69:3389  EventID 4625  Username: admin
 2025-09-26 07:00:02  212.8.243[.]56 → 172.16.20.69:3389  EventID 4625  (contraseña rechazada)
-2025-09-26 07:00:08  212.8.243[.]56 → 172.16.20.69:3389  EventID 4624  Logon Type 10 (RemoteInteractive)
+2025-09-26 07:00:08  212.8.243[.]56 → 172.16.20.69:3389  EventID 4624  Logon Type 10 (RemoteInteractive)  Username: LetsDefendsuc (vista resumida; Raw Log pendiente)
 Raw Log contains "172.31.1.157" → 0 events
 ```
 
@@ -72,6 +72,6 @@ Containment: activado
 ```text
 AbuseIPDB   212.8.243.56     31 % (Elevated) · 17 reports · WorldStream B.V. · AS49981 · NL · Data Center/Web Hosting
 VirusTotal  212.8.243.56     1/92 (GreyNoise: Malicious; alphaMountain.ai: Suspicious) · tag: vpn
-VirusTotal  970c7834...cd85f7  [completar X/72 y etiqueta de familia]
+VirusTotal  970c7834...cd85f7  pendiente de consultar (no se registró la cifra)
 whois RIPE  185.199.111.133  inetnum 185.199.108.0 - 185.199.111.255 · US-GITHUB-20170413 · GitHub, Inc. · AS36459
 ```
