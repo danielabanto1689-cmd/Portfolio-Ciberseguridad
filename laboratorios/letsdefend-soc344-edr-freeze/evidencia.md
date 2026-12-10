@@ -5,7 +5,7 @@ Extractos transcritos de la plataforma LetsDefend el 10 de diciembre de 2026. So
 | Criterio | Fuente | Resultado | Evidencia o límite |
 | --- | --- | --- | --- |
 | Acceso inicial por RDP | Log Management | Verificado | 4625 y 4624 Logon Type 10 desde `212.8.243[.]56` hacia `172.16.20.69:3389`. |
-| Ejecución anómala de PowerShell | Processes | Verificado | Padre `RuntimeBroker.exe`, mismo usuario que el logon. |
+| Ejecución anómala de PowerShell | Processes | Verificado | Padre `RuntimeBroker.exe`, usuario `EC2AMAZ-ILGVOIN\LetsDefend`. La relación con la cuenta del 4624 está pendiente de confirmar en el Raw Log. |
 | Descarga de la herramienta | Network Action, whois RIPE | Verificado | `185.199.111.133` (GitHub) a las 13:01:30. |
 | Suspensión del EDR | Processes | Verificado | `WerFaultSecure.exe /h /pid 6080` lanzado por EDR-Freeze. |
 | Alcance | Log Management, Endpoint Security | Verificado | Solo `WS-Prod-02`. |

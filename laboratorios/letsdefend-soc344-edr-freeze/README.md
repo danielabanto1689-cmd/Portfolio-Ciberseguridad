@@ -65,7 +65,6 @@ La conexión RDP es **entrante**: la inicia el atacante hacia el puerto 3389. Ne
 - `172.31.1.157`: host interno de la VPC; 0 eventos en Log Management.
 
 ## Mapeo MITRE ATT&CK
-(Antes de publicar, confirmar los IDs en attack.mitre.org)
 | Táctica | Técnica | Evidencia en el caso |
 |---|---|---|
 | Credential Access | T1110 Brute Force | 4625 desde `212.8.243[.]56` antes del logon |
