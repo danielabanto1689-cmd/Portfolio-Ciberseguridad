@@ -94,20 +94,20 @@ La conexión RDP es **entrante**: la inicia el atacante hacia el puerto 3389. Ne
 - Detección: `powershell.exe` con padre `RuntimeBroker.exe`; ejecutables lanzados desde `Downloads` en servidores.
 - Detección: pérdida de heartbeat o suspensión del agente EDR.
 
+## Decisiones de respuesta
+Cada decisión del cierre, con la evidencia que la sostiene:
+
+1. **¿Es un incidente real?** Sí: verdadero positivo. Un acceso RDP externo, PowerShell con un padre anómalo y la suspensión de Defender forman una cadena de ataque completa en el mismo host y en pocos minutos. Ninguna actividad legítima la explica.
+2. **¿Qué técnica de evasión se usó?** Debilitar las defensas (*Impair Defenses*, T1562.001): EDR-Freeze abusó de `WerFaultSecure.exe` para suspender Defender (PID 6080) durante 10 s.
+3. **¿Hay indicadores accionables?** Sí: la IP de origen del RDP, el hash y la ruta de EDR-Freeze, y el patrón `WerFaultSecure.exe /h /pid` lanzado por un proceso que no es del sistema. GitHub, IMDS, Akamai y el SSM Agent se descartaron como indicadores.
+4. **¿Qué dice la reputación?** Es sospechosa, pero no decide el caso: la IP tiene 1/92 en VirusTotal y 31 % en AbuseIPDB. La clasificación se apoya en el comportamiento observado en los logs. La cifra de VirusTotal del hash está pendiente.
+5. **¿Hay más equipos afectados?** No: las búsquedas sin filtro de host de la IP, del nombre y del hash solo devuelven `WS-Prod-02`.
+6. **¿Hay que aislar el equipo?** Sí, y se aisló: el host está comprometido, el EDR estuvo ciego 10 s sin evidencia de lo ocurrido en ese tiempo y hay que impedir el movimiento lateral.
+
 ## Resultado y alcance
-- Clasificación final: **True Positive** (correcta) · Cerrada el 2026-12-10 · SLA 80.02 · Playbook 30 puntos (100 %).
-
-### Respuestas del playbook según la evidencia
-| Pregunta | Respuesta correcta | Evidencia |
-|---|---|---|
-| Determine the OS | **Windows** (Windows Server 2019, 64-bit) | Host Information |
-| Defense Evasion technique | **Impair Defenses** | Suspensión de Defender (PID 6080) vía WerFaultSecure |
-| IOC Analysis | **Yes** | EDR-Freeze descargado desde GitHub; comandos de PowerShell (`whoami`, descarga) |
-| IOC Reputation Check | **Suspicious** | Respuesta aceptada por la plataforma; cifra de VirusTotal del hash pendiente |
-| Determine the Scope | **No**, un solo dispositivo | Búsquedas sin filtro de host |
-| Should the device be isolated? | **Yes** | Host comprometido; evitar movimiento lateral |
-
-- Alcance: laboratorio de entrenamiento con datos simulados; sin sistemas reales ni de terceros.
+- Clasificación final: **True Positive** · cerrada el 2026-12-10.
+- Equipo `WS-Prod-02` aislado; alcance de un solo host.
+- Laboratorio de entrenamiento con datos simulados; sin sistemas reales ni de terceros.
 
 ## Evidencia
 Extractos saneados en [evidencia.md](evidencia.md). Las capturas originales se conservan fuera del repositorio.
