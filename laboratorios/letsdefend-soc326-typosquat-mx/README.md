@@ -12,25 +12,25 @@ Un feed de inteligencia de amenazas avisó que el dominio `letsdefwnd[.]io`, un 
 | Etiqueta | Detalle |
 |---|---|
 | **Hallazgo** | Typosquat `letsdefwnd[.]io` (la `e` cambiada por la `w`, tecla contigua) con MX `mail.mailerhost[.]net`, reportado por el feed CTI. |
-| **Verificado** | Correo de phishing entregado a `mateo@letsdefend.io` desde `45.33.23[.]183` (log de Exchange, puerto 25). Mateo (`172.16.17.162`, `chrome.exe`) abrió `hxxps://letsdefwnd[.]io` con permiso del proxy; Browser History lo confirma en el mismo segundo. Solo Mateo recibió el correo. |
+| **Verificado** | Correo de phishing entregado a `mateo@letsdefend.io` desde `45.33.23[.]183` (log de Exchange, puerto 25). Mateo (`172.16.17.162`, `chrome.exe`) abrió el dominio con permiso del proxy (`hxxps://letsdefwnd[.]io`); el Browser History registra en el mismo segundo, ya normalizado, `hxxp://www.letsdefwnd[.]io/`. Solo Mateo recibió el correo. |
 | **Límite** | Hubo una sola visita a la página de inicio, sin navegación, descargas ni procesos posteriores. Los logs disponibles no permiten confirmar ni descartar que Mateo haya introducido credenciales. |
 
 ## Normalización horaria
-Email Security y Log Management muestran las horas 6 h por detrás del endpoint y de la alerta, igual que en SOC338. Prueba en este caso: el proxy registra la visita a las 07:32:13 y el Browser History del equipo de Mateo a las 13:32:13, el mismo segundo con 6 h exactas de diferencia. **Toda la línea de tiempo está expresada en la hora del endpoint (+03:00).**
+Email Security y Log Management muestran las horas 6 h por detrás del endpoint y de la alerta, igual que en SOC338. Prueba en este caso: el proxy registra la visita a las 07:32:13 y el Browser History del equipo de Mateo a las 13:32:13, el mismo segundo con 6 h exactas de diferencia. Las URL no son idénticas: el proxy guarda `hxxps://letsdefwnd[.]io` y el navegador `hxxp://www.letsdefwnd[.]io/`. Las trato como la misma visita porque coinciden el equipo, el dominio y el segundo, y cada registro contiene una sola visita al dominio. **Toda la línea de tiempo está expresada en la hora del endpoint (+03:00).**
 
 ## Línea de tiempo (+03:00)
 | Hora | Fuente | Evento |
 |---|---|---|
 | 2024-09-17 12:05 | Alerta (feed CTI) | Cambio de MX en `letsdefwnd[.]io` → `mail.mailerhost[.]net` |
 | 2024-09-18 08:00:00 | Email Security, Exchange | Correo `voucher@letsdefwnd[.]io` → `mateo@letsdefend.io`, SMTP `45.33.23[.]183:32452 → 172.16.20.3:25`, Allowed |
-| 13:32:13 | Proxy, Browser History | Mateo (`172.16.17.162`, `chrome.exe`) abre `hxxps://letsdefwnd[.]io` (`45.33.23[.]183:443`), Allowed |
+| 13:32:13 | Proxy, Browser History | Mateo (`172.16.17.162`, `chrome.exe`) abre el dominio: proxy `hxxps://letsdefwnd[.]io` (`45.33.23[.]183:443`), Allowed; navegador `hxxp://www.letsdefwnd[.]io/` |
 | — | Email Security, Endpoint Security | Correo eliminado · equipo contenido |
 
 ## Investigación paso a paso
 1. **Alerta**: origen `no-reply@cti-report.io` → `soc@letsdefend.io`. Es un aviso de un feed de inteligencia, no el ataque. Un MX permite que el dominio falso **reciba** correo, por ejemplo las respuestas de víctimas.
 2. **Correo** (Email Security): búsqueda por el dominio remitente con fecha posterior a la alerta. Un único correo: asunto *"Congratulations! You've Won a Voucher"*, botón "Claim Your Voucher" y URL `hxxp://letsdefwnd[.]io/`. Señales: premio como gancho, oferta por tiempo limitado, dominio typosquat, enlace HTTP y pie que suplanta a LetsDefend.
 3. **Origen real**: el campo Sender IP de Email Security (`172.16.20.3`) es el servidor Exchange interno. El log de Exchange en Log Management muestra la IP externa: `45.33.23[.]183`.
-4. **Interacción** (Log Management): la búsqueda de `letsdefwnd` devuelve la conexión de proxy de Mateo hacia la misma IP con la URL del dominio, Device Action Allowed. La URL del correo era HTTP y la conexión fue HTTPS (443), lo que es compatible con una redirección del sitio.
+4. **Interacción** (Log Management): la búsqueda de `letsdefwnd` devuelve la conexión de proxy de Mateo hacia la misma IP con la URL del dominio, Device Action Allowed. La URL del correo y la del Browser History son HTTP (la del navegador con `www`), y la conexión del proxy fue HTTPS (443) sin `www`. Es compatible con una redirección del sitio, que estos logs no permiten confirmar.
 5. **Equipo de Mateo** (Endpoint Security): Browser History con una sola visita. El único proceso destacado, `TiWorker.exe` (padre `TrustedInstaller.exe` → `services.exe`, SYSTEM, `C:\Windows\winsxs`), es Windows Update y se ejecutó 12 h antes del clic.
 6. **Alcance**: el dominio solo aparece en el correo a Mateo y en su conexión.
 7. **Respuesta**: correo eliminado del buzón y equipo `172.16.17.162` contenido.
@@ -40,7 +40,8 @@ Email Security y Log Management muestran las horas 6 h por detrás del endpoint 
 |---|---|---|---|
 | Dominio | `letsdefwnd[.]io` | Alerta CTI, Email Security, Proxy | Malicioso (typosquat con phishing activo) |
 | Remitente | `voucher@letsdefwnd[.]io` | Email Security | Malicioso |
-| URL | `hxxps://letsdefwnd[.]io` | Proxy, Browser History | Malicioso |
+| URL | `hxxps://letsdefwnd[.]io` | Proxy | Malicioso |
+| URL | `hxxp://www.letsdefwnd[.]io/` | Browser History | Malicioso (misma visita, ver Normalización horaria) |
 | IP | `45.33.23[.]183` | Exchange, Proxy | Infraestructura del atacante: envía el correo y aloja la web |
 
 **Reputación vs. contexto.** `45.33.23.183` (Linode / Akamai Connected Cloud, AS63949, EE. UU.): AbuseIPDB 0 % hoy, pero con 85 reportes históricos de 21 fuentes; VirusTotal 3/92 y puntuación de comunidad -7. Consulta del 2026-12-11. El dominio se clasificó como malicioso por el contexto, no por un puntaje.

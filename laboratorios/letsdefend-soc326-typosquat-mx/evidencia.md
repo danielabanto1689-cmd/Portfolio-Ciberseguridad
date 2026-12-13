@@ -7,7 +7,7 @@ Extractos transcritos de la plataforma LetsDefend el 11 de diciembre de 2026. So
 | Preparación del dominio | Alerta CTI | Verificado | Cambio de MX en `letsdefwnd[.]io`. |
 | Correo de phishing entregado | Email Security, Log Management (Exchange) | Verificado | Action: Allowed. SMTP desde `45.33.23[.]183`. |
 | Origen externo del correo | Log Management (Exchange) | Verificado | `45.33.23[.]183:32452 → 172.16.20.3:25`. |
-| Interacción del usuario | Proxy, Browser History | Verificado | Conexión permitida de `chrome.exe` a `hxxps://letsdefwnd[.]io`. |
+| Interacción del usuario | Proxy, Browser History | Verificado | Conexión permitida de `chrome.exe` a `hxxps://letsdefwnd[.]io`; el navegador registra `hxxp://www.letsdefwnd[.]io/` en el mismo segundo normalizado. |
 | Alcance | Email Security, Log Management | Verificado | Solo Mateo. |
 | Envío de credenciales | Proxy, Browser History | No verificado | Una sola visita a la página de inicio; sin registros del contenido. |
 
