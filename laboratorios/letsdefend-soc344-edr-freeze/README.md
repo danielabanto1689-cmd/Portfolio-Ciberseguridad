@@ -16,7 +16,7 @@ El servidor `WS-Prod-02` (Windows Server 2019, instancia AWS EC2) tenía RDP (33
 | **Límite** | Pendientes: cifra de VirusTotal del hash y nombre exacto de la cuenta del 4624. No se observó qué hizo el atacante durante los 10 s en que Defender estuvo suspendido. La técnica T1489 (Service Stop) figura en el mapeo oficial, pero no la observé en la evidencia. El proceso padre `RuntimeBroker.exe` es compatible con inyección de proceso (T1055), pero no vi la inyección en sí. |
 
 ## Normalización horaria
-Log Management muestra el logon exitoso a las 07:00:08 y Endpoint Security muestra la primera ejecución de PowerShell a las 13:01:30. En SOC338, Log Management aparecía 6 h por detrás del endpoint. **Si se aplica el mismo desfase, el logon sería a las 13:00:08 (hora del endpoint) y el atacante habría ejecutado PowerShell 82 s después de entrar.** Pendiente de confirmar: buscar en Log Management la conexión a `185.199.111.133` y comprobar si figura a las 07:01:30.
+Log Management muestra el logon exitoso a las 07:00:08 y Endpoint Security muestra la primera ejecución de PowerShell a las 13:01:30. En esta plataforma, Log Management va 6 h por detrás del endpoint: lo comprobé en SOC338 y en [SOC326](../letsdefend-soc326-typosquat-mx/README.md#normalización-horaria), donde la misma visita web figura a las 07:32:13 en el proxy y a las 13:32:13 en el Browser History del equipo. **Aplicado aquí, el logon fue a las 13:00:08 (hora del endpoint) y el atacante ejecutó PowerShell 82 s después de entrar.** El desfase se verificó en otros casos de la plataforma, no con un evento duplicado de este caso.
 
 La hora de la alerta (17:26:44 +03:00) no coincide con la ejecución de EDR-Freeze en el endpoint (13:03:28). La tomo como hora de generación de la alerta, no del evento.
 
@@ -33,7 +33,7 @@ La hora de la alerta (17:26:44 +03:00) no coincide con la ejecución de EDR-Free
 | 13:03:29 | Network Action | `169.254.169.254` (AWS IMDS), coherente con el inicio del SSM Agent |
 | — | Endpoint Security | Contención del equipo |
 
-\* Hora de Log Management + 6 h, pendiente de confirmar (ver Normalización horaria).
+\* Hora de Log Management + 6 h (ver Normalización horaria).
 
 ## Investigación paso a paso
 1. **Alerta**: `EDR-Freeze_1.0.exe` ejecutado desde `C:\Users\LetsDefend\Downloads\` con argumentos `6080 10000` (PID objetivo y 10 000 ms). Device Action: Allowed.
