@@ -16,12 +16,12 @@ Un feed de inteligencia de amenazas avisó que el dominio `letsdefwnd[.]io`, un 
 | **Límite** | Hubo una sola visita a la página de inicio, sin navegación, descargas ni procesos posteriores. Los logs disponibles no permiten confirmar ni descartar que Mateo haya introducido credenciales. |
 
 ## Normalización horaria
-Email Security y Log Management muestran las horas 6 h por detrás del endpoint y de la alerta, igual que en SOC338. Prueba en este caso: el proxy registra la visita a las 07:32:13 y el Browser History del equipo de Mateo a las 13:32:13, el mismo segundo con 6 h exactas de diferencia. Las URL no son idénticas: el proxy guarda `hxxps://letsdefwnd[.]io` y el navegador `hxxp://www.letsdefwnd[.]io/`. Las trato como la misma visita porque coinciden el equipo, el dominio y el segundo, y cada registro contiene una sola visita al dominio. **Toda la línea de tiempo está expresada en la hora del endpoint (+03:00).**
+Email Security y Log Management muestran las horas 6 h por detrás del endpoint, igual que en SOC338. Prueba en este caso: el proxy registra la visita a las 07:32:13 y el Browser History del equipo de Mateo a las 13:32:13, el mismo segundo con 6 h exactas de diferencia. Las URL no son idénticas: el proxy guarda `hxxps://letsdefwnd[.]io` y el navegador `hxxp://www.letsdefwnd[.]io/`. Las trato como la misma visita porque coinciden el equipo, el dominio y el segundo, y cada registro contiene una sola visita al dominio. **Toda la línea de tiempo está en hora del endpoint.** La alerta trae su propia zona (+03:00); este caso no permite comprobar que el endpoint use esa misma zona.
 
-## Línea de tiempo (+03:00)
+## Línea de tiempo (hora del endpoint)
 | Hora | Fuente | Evento |
 |---|---|---|
-| 2024-09-17 12:05 | Alerta (feed CTI) | Cambio de MX en `letsdefwnd[.]io` → `mail.mailerhost[.]net` |
+| 2024-09-17 12:05 (+03:00, hora de la alerta) | Alerta (feed CTI) | Cambio de MX en `letsdefwnd[.]io` → `mail.mailerhost[.]net` |
 | 2024-09-18 08:00:00 | Email Security, Exchange | Correo `voucher@letsdefwnd[.]io` → `mateo@letsdefend.io`, SMTP `45.33.23[.]183:32452 → 172.16.20.3:25`, Allowed |
 | 13:32:13 | Proxy, Browser History | Mateo (`172.16.17.162`, `chrome.exe`) abre el dominio: proxy `hxxps://letsdefwnd[.]io` (`45.33.23[.]183:443`), Allowed; navegador `hxxp://www.letsdefwnd[.]io/` |
 | — | Email Security, Endpoint Security | Correo eliminado · equipo contenido |
@@ -67,7 +67,7 @@ Email Security y Log Management muestran las horas 6 h por detrás del endpoint 
 
 ## Recomendaciones / detección
 - Cuenta de Mateo: restablecer la contraseña, cerrar las sesiones activas, verificar el MFA y revisar los inicios de sesión posteriores al clic.
-- Bloquear `letsdefwnd.io` en el gateway de correo (dominio remitente), en el proxy y en el DNS; bloquear `45.33.23.183` en el firewall como medida complementaria (es un hosting compartido).
+- Bloquear `letsdefwnd[.]io` en el gateway de correo (dominio remitente), en el proxy y en el DNS; bloquear `45.33.23[.]183` en el firewall como medida complementaria (es un hosting compartido).
 - Vigilar el registro de dominios parecidos a `letsdefend` (typosquats, guiones, otros TLD).
 - Detección: correo entrante desde dominios a distancia de edición 1–2 del dominio propio.
 - Detección: navegación a dominios recién vistos que coinciden con un remitente de correo reciente.

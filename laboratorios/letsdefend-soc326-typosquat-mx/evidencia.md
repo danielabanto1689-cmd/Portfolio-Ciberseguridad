@@ -1,6 +1,6 @@
 # Evidencia saneada: LetsDefend SOC326
 
-Extractos transcritos de la plataforma LetsDefend el 11 de diciembre de 2026. Son datos simulados del entorno de entrenamiento. Dominios, URLs e IPs maliciosas están defangeados. Las horas se conservan tal como las mostraba cada fuente; la [normalización a +03:00](README.md#normalización-horaria) está en el informe.
+Extractos transcritos de la plataforma LetsDefend el 11 de diciembre de 2026. Son datos simulados del entorno de entrenamiento. Dominios, URLs e IPs maliciosas están defangeados. Las horas se conservan tal como las mostraba cada fuente; la [normalización a la hora del endpoint](README.md#normalización-horaria) está en el informe.
 
 | Criterio | Fuente | Resultado | Evidencia o límite |
 | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ From:      voucher@letsdefwnd[.]io
 To:        mateo@letsdefend.io
 Subject:   Congratulations! You've Won a Voucher
 Sender IP: 172.16.20.3   (servidor Exchange interno, no el origen)
-Date:      2024-09-18 02:00:00   (equivale a 08:00 +03:00)
+Date:      2024-09-18 02:00:00   (equivale a 08:00 en hora del endpoint)
 Action:    Allowed
 
 Fragmento del cuerpo:
